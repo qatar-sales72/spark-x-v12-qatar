@@ -1,0 +1,43 @@
+name: Unzip evening package
+"on": workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract package into repo root
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, shutil, os
+          zpath = pathlib.Path('sparkx-site-evening-upload-2026-12-31.zip')
+          dest = pathlib.Path('/tmp/pkg')
+          if dest.exists(): shutil.rmtree(dest)
+          dest.mkdir(parents=True)
+          with zipfile.ZipFile(zpath) as z:
+              print('\n'.join(z.namelist()))
+              z.extractall(dest)
+          entries = [p for p in dest.iterdir() if p.name != '__MACOSX']
+          src = dest
+          if len(entries) == 1 and entries[0].is_dir() and entries[0].name != 'images':
+              src = entries[0]
+              print('Unwrapping top folder:', src.name)
+          for p in src.rglob('*'):
+              if p.is_file():
+                  rel = p.relative_to(src)
+                  if '.git' in rel.parts: continue
+                  target = pathlib.Path('.') / rel
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  shutil.copy2(p, target)
+                  print('Copied', rel)
+          zpath.unlink()
+          PY
+      - name: Commit extracted files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short
+          git commit -m "Evening site update: real-device images, pages and sitemap 2026-12-31"
+          git push
