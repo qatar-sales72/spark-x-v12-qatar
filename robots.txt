@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
 Sitemap: https://qatar-sales72.github.io/spark-x-v12-qatar/sitemap.xml
+Sitemap: https://qatar-sales72.github.io/spark-x-v12-qatar/sitemap-pages.xml
